@@ -86,6 +86,11 @@ try {
     deviceScaleFactor: 1,
     mobile: phone,
   });
+  // the walk starts in turkish on every computer
+  await send('Page.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `Object.defineProperty(navigator, 'language', { get: () => 'tr-TR' })`,
+  });
   await send('Page.navigate', { url: new URL('../index.html', import.meta.url).href });
   await wait(2200);
   await shot('1-sea');
