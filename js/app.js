@@ -91,18 +91,20 @@
     setTimeout(() => news(words().sent), 9000);
     setTimeout(() => document.body.classList.remove('throwing'), 13000);
   }
+  // our own words may hold a link, never those of a visitor
+  function line(text) {
+    const made = element('p');
+    made.innerHTML = text;
+    return made;
+  }
   function help() {
-    const lines = words().help.map(text => {
-      const line = element('p');
-      line.innerHTML = text; // our own words, never those of a visitor
-      return line;
-    });
+    const lines = words().help.map(line);
     const back = button(words().back, 'main', write),
       anyway = button(words().anyway, 'plain', throwIt);
     open(element('h2', words().helpTitle), ...lines, row(back, anyway));
   }
   function how() {
-    const lines = words().rules.map(text => element('p', text));
+    const lines = words().rules.map(line);
     open(element('h2', words().how), ...lines);
   }
 

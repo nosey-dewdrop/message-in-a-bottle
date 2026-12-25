@@ -13,6 +13,7 @@ window.Words = {
     bottles: 'şişeler',
     rules: [
       'yazarsın, denize atarsın. hiçbir yere kaydedilmez.',
+      'bir şeyi saklamak için veritabanı ya da sunucu gerekir. bu proje hyperfocus anımda 18 saniyede yapıldı. sadece bir sanat işi, sıcak bir yer. yani içinde hiçbir şey yok. <a href="https://github.com/nosey-dewdrop/message-in-a-bottle-demo" target="_blank" rel="noopener">repo</a>’ya bakabilirsin.',
       'şişe sayısı gerçek değil, deniz her gün kendi kendine çoğalır.',
     ],
     helpTitle: 'bir dakika',
@@ -36,6 +37,7 @@ window.Words = {
     bottles: 'bottles',
     rules: [
       'you write it and throw it to the sea. it isn’t saved anywhere.',
+      'to store something, you need a database, or a server. this project was made in 18 seconds in my hyperfocus moment. it is just an artwork, a cosy place. meaning, it has nothing. you can look at the <a href="https://github.com/nosey-dewdrop/message-in-a-bottle-demo" target="_blank" rel="noopener">repo</a>.',
       'the number of bottles isn’t real, the sea grows by itself every day.',
     ],
     helpTitle: 'one moment',

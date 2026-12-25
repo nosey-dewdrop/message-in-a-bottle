@@ -67,9 +67,39 @@ header button {
   min-height: 44px;
   font-size: 17px;
 }
-header button:hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
+/* the line under a link is a ruffle of letters */
+header button,
+.plain,
+#paper a {
+  position: relative;
+  text-decoration: none;
+}
+header button::after,
+.plain::after,
+#paper a::after {
+  content: '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 6px);
+  overflow: hidden;
+  white-space: nowrap;
+  font:
+    700 15px/14px Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: -2px;
+  pointer-events: none;
+}
+header button::after {
+  opacity: 0;
+}
+header button:hover::after,
+header button:focus-visible::after {
+  opacity: 1;
+}
+header button:focus-visible {
+  outline: none;
 }
 #name {
   margin: 0 auto 0 0;
@@ -262,8 +292,6 @@ h2 {
 .plain {
   height: 44px;
   color: var(--soft);
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 .plain:hover {
   color: var(--ink);
