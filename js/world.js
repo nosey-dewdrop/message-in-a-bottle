@@ -292,6 +292,9 @@ window.World = (() => {
         [vx, vy] = [(x / far) * speed, (y / far) * speed];
         if (far < 5) eat(a, crumb);
       }
+      const [awayX, awayY] = makeRoom(a);
+      vx += awayX;
+      vy += awayY;
       // a fish needs a moment to get faster and to stop
       const quick = Math.min(1, seconds * 3.4);
       a.vx += (vx - a.vx) * quick;
@@ -300,6 +303,20 @@ window.World = (() => {
       a.y += a.vy * seconds;
       if (a.x > p.W + 44) a.way = -1;
       if (a.x < -44) a.way = 1;
+    }
+    // two fish never lie on each other for long, they push apart
+    const ROOM = 30;
+    function makeRoom(a) {
+      let x = 0,
+        y = 0;
+      for (const b of animals) {
+        const far = Math.hypot(a.x - b.x, (a.y - b.y) * 1.6);
+        if (b === a || b.floats || far > ROOM) continue;
+        const push = (1 - far / ROOM) * 34;
+        x += Math.sign(a.x - b.x || a.own - b.own) * push * 0.6;
+        y += Math.sign(a.y - b.y || a.own - b.own) * push;
+      }
+      return [x, y];
     }
     function eat(a, crumb) {
       crumb.eaten = true;
