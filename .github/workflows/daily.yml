@@ -1,0 +1,19 @@
+name: daily bottles
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  grow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/grow.mjs
+      - run: |
+          git diff --quiet && exit 0
+          git config user.name "Damla Su Bilge"
+          git config user.email "109955877+nosey-dewdrop@users.noreply.github.com"
+          git commit -am "new bottles in the sea"
+          git push

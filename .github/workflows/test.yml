@@ -1,0 +1,17 @@
+name: test
+on: [push, pull_request]
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        size: [desk, phone]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npx --yes prettier@3 --check js test scripts style.css index.html
+      - run: node test/walk.mjs ${{ matrix.size }}
+        env:
+          CHROME: google-chrome
