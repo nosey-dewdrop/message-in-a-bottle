@@ -10,3 +10,5 @@ dokununca          balıklar kaçar, baloncuk çıkar
 diller             türkçe ve ingilizce
 yayına kalan       paylaşım resmi, her dilin kendi adresi, seo
 şişe sayısı        23'ten başlar, github her gün 10 ile 30 arası ekler (scripts/grow.mjs). gerçek mektup sayısı değil, nasıl işliyor'da yazıyor
+imza               altta made by noseydewdrop
+mektup             küçük beyaz not, sepya yok. reels bu ekrandan çekilecek

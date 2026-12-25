@@ -40,6 +40,7 @@
     inside.append(...content);
     paper.replaceChildren(sheet, inside, shut);
     paper.hidden = false;
+    paper.classList.toggle('note', !!$('textarea', paper));
     document.body.classList.add('reading');
     drawSheet();
   }
@@ -113,7 +114,7 @@
     document.documentElement.lang = language;
     for (const place of document.querySelectorAll('[data-word]')) place.textContent = words()[place.dataset.word];
     $('#count').textContent = `${words().bottles}: ${Count.bottles}`;
-    $('#language').textContent = language === 'tr' ? 'english' : 'türkçe';
+    $('#language').textContent = language === 'tr' ? 'en' : 'tr';
   }
   $('#language').onclick = () => {
     if (!paper.hidden) close();

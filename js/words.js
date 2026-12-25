@@ -12,9 +12,9 @@ window.Words = {
     sent: 'deniz aldı.',
     bottles: 'şişeler',
     rules: [
-      'yazarsın, denize atarsın. hiçbir yere kaydedilmez.',
-      'bir şeyi saklamak için veritabanı ya da sunucu gerekir. bu proje hyperfocus anımda 18 saniyede yapıldı. sadece bir sanat işi, sıcak bir yer. yani içinde hiçbir şey yok. <a href="https://github.com/nosey-dewdrop/message-in-a-bottle-demo" target="_blank" rel="noopener">repo</a>’ya bakabilirsin.',
-      'şişe sayısı gerçek değil, deniz her gün kendi kendine çoğalır.',
+      'yaz, denize at, bitti. kimse görmez, bir yere de kaydolmaz.',
+      'zaten istesem de saklayamam, ne veritabanı var ne sunucu. burayı hyperfocus’a girdiğim bir an 18 saniyede yaptım. öyle şirin bir köşe işte, arkasında hiçbir şey yok. inanmazsan <a href="https://github.com/nosey-dewdrop/message-in-a-bottle-demo" target="_blank" rel="noopener">repo</a> burada.',
+      'şişe sayısı da uydurma, deniz her gün kendi kendine biraz çoğalıyor.',
     ],
     helpTitle: 'bir dakika',
     help: [
@@ -28,7 +28,7 @@ window.Words = {
     title: 'write a letter, throw it to the sea.',
     under: 'anonymous. no one ever reads it.',
     write: 'write a letter',
-    how: 'how it works',
+    how: 'how does it work?',
     close: 'close',
     sheet: 'your letter',
     placeholder: 'write something nobody knows.',

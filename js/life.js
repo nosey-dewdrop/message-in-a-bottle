@@ -160,10 +160,12 @@ window.Life = (() => {
       const s = surface(long + 6, Math.round(long * 0.42)),
         cy = s.height * 0.46;
       const middle = u => Math.sin(turn - u * 1.5) * u * u * long * 0.055;
-      const half = u => long * 0.105 * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u * 0.93 + 0.05, 0, 1), 0.55)), 0.75);
+      const nose = u => Math.sqrt(1 - (1 - Math.min(1, u / 0.12)) ** 2);
+      const half = u =>
+        nose(u) * long * 0.105 * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u * 0.93 + 0.05, 0, 1), 0.55)), 0.75);
       for (let i = 0; i < long * 0.88; i++) {
         const u = i / (long * 0.88),
-          tall = Math.max(1.4, half(u));
+          tall = Math.max(u < 0.1 ? 0 : 1.4, half(u));
         for (let v = -tall; v < tall * 1.1; v++)
           s.dot(
             long + 2 - i,

@@ -355,6 +355,8 @@ window.Sea = (() => {
     p.ground = x => p.top + ground(clamp(x, 0, p.W - 1));
     for (let x = 3; x < p.W; x += chance.whole(4, 15)) {
       const rich = reef(x);
+      // the name of the maker stands in the middle
+      if (Math.abs(x - p.W / 2) < 52) continue;
       if (chance() > 0.16 + rich * 1.6) continue;
       coral(s, x, ground(x) + 3, chance.between(9, 16 + rich * 16) * k, chance);
       if (rich > 0.2 && chance.chance(0.7))
@@ -456,7 +458,7 @@ window.Sea = (() => {
       waves,
       front,
       top: Math.round(H * line) - 16,
-      sun: Math.round(W * (phone ? (C.moon === 'full' ? 0.89 : 0.62) : C.moon === 'full' ? 0.76 : 0.64)),
+      sun: Math.round(W * (phone ? (C.moon === 'full' ? 0.89 : 0.62) : C.moon === 'full' ? 0.835 : 0.64)),
       moonY: phone ? 43 : Math.round(horizon * 0.5),
     };
   }

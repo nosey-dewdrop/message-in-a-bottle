@@ -3,8 +3,7 @@
   --night: #1b2350;
   --ink: #232849;
   --soft: #5f6080;
-  --light: #fff4e2;
-  --paper: #fbf7ee;
+  --light: #f7faff;
   --title: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --read: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
@@ -64,18 +63,21 @@ header button {
   white-space: nowrap;
 }
 header button {
+  min-width: 28px;
   min-height: 44px;
   font-size: 17px;
 }
 /* the line under a link is a ruffle of letters */
 header button,
 .plain,
+#made,
 #paper a {
   position: relative;
   text-decoration: none;
 }
 header button::after,
 .plain::after,
+#made::after,
 #paper a::after {
   content: '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~';
   position: absolute;
@@ -91,14 +93,18 @@ header button::after,
   letter-spacing: -2px;
   pointer-events: none;
 }
-header button::after {
+header button::after,
+#made::after {
   opacity: 0;
 }
 header button:hover::after,
-header button:focus-visible::after {
+header button:focus-visible::after,
+#made:hover::after,
+#made:focus-visible::after {
   opacity: 1;
 }
-header button:focus-visible {
+header button:focus-visible,
+#made:focus-visible {
   outline: none;
 }
 #name {
@@ -135,15 +141,15 @@ main p {
 }
 #write {
   --up: #ffffff;
-  --down: #d9a878;
+  --down: #8ea6d8;
   height: 56px;
   padding: 0 30px 4px;
-  background: #ffeccb;
+  background: #e6eefc;
   color: var(--night);
   font: 500 19px/1 var(--title);
 }
 #write:hover {
-  background: #fff6e4;
+  background: #ffffff;
 }
 
 /* a button of pixels, one of them is 4px. light from above, a thick lower edge, pressed it goes down */
@@ -198,7 +204,7 @@ main p {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(540px, 92vw);
+  width: min(460px, 88vw);
   max-height: calc(100dvh - 90px);
   display: flex;
 }
@@ -224,6 +230,32 @@ main p {
   padding: 46px 54px 40px;
   overflow: auto;
   overscroll-behavior: contain;
+}
+/* the letter is a small note, the sea stays visible around it */
+#paper.note {
+  width: 292px;
+}
+#paper.note > div {
+  padding: 34px 28px 34px;
+}
+#paper.note textarea {
+  height: 168px;
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 28px;
+  background-image: repeating-linear-gradient(transparent 0 26px, rgb(60 84 150 / 0.24) 26px 28px);
+}
+#paper.note .do {
+  margin-top: 16px;
+}
+#paper.note .main {
+  height: 46px;
+  padding: 0 20px 4px;
+  font-size: 16px;
+}
+#paper.note .close {
+  right: 4px;
+  top: 2px;
 }
 body.throwing main,
 body.reading main {
@@ -311,13 +343,25 @@ textarea {
   resize: none;
   font-size: 21px;
   line-height: 36px;
-  background: repeating-linear-gradient(transparent 0 34px, rgb(120 92 60 / 0.24) 34px 36px) local;
+  background: repeating-linear-gradient(transparent 0 34px, rgb(60 84 150 / 0.24) 34px 36px) local;
 }
 textarea:focus-visible {
   outline: none;
 }
 textarea::placeholder {
-  color: #75675a;
+  color: #66709a;
+}
+
+#made {
+  position: fixed;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 0;
+  color: var(--light);
+  font-size: 16px;
+  white-space: nowrap;
 }
 
 /* it stands where the sentence was, the way down stays free */

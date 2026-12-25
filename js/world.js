@@ -3,7 +3,7 @@ window.World = (() => {
   'use strict';
   const { hash, clamp } = Pixel;
   const PICTURES_A_SECOND = 20;
-  const SIZES = [0.17, 0.24, 0.34, 0.48]; // a bottle on every wave, from far to near
+  const SIZES = [0.15, 0.22, 0.34, 0.5, 0.68]; // a bottle on every wave, from far to near
   const FALL = 15; // seconds until a letter is gone
 
   function create({ canvas, calm, onAway }) {
@@ -126,38 +126,89 @@ window.World = (() => {
     }
 
     // ---------------------------------------------------------------- bottles of others, they only float by
+    // out is how much of it stands above the water, near is how far down the face of its wave it is
     function floating() {
-      const rows = p.phone ? [3, 4, 3, 2] : [6, 6, 6, 5],
-        room = p.W + 60;
+      const rows = p.phone ? [3, 3, 3, 2] : [6, 6, 5, 4],
+        room = p.W + 90;
       return rows.flatMap((count, wave) =>
         Array.from({ length: count }, (_, i) => {
-          const from = ((i + 0.2 + hash(i, wave, 5) * 0.6) / count) * room;
+          const own = n => hash(i * 3 + 1, wave * 5 + n, 11),
+            near = own(1),
+            from = ((i + own(2) * 0.85) / count) * room,
+            flat = own(3) < 0.4;
           return {
             wave,
-            x: ((((from + time * [-0.4, 0.6, -1, 1.5][wave]) % room) + room) % room) - 30,
-            turn: hash(i, wave, 7),
-            kind: wave * 7 + i * 6,
+            near,
+            x: ((((from + time * [-0.4, 0.6, -1, 1.5][wave]) % room) + room) % room) - 45,
+            size: (SIZES[wave] + (SIZES[wave + 1] - SIZES[wave]) * near) * (0.75 + own(4) * 0.55),
+            angle: flat ? (own(5) < 0.5 ? -0.22 : -2.92) + own(6) * 0.2 : -0.7 - own(5) * 1.75,
+            out: flat ? 0.62 : 0.5 + own(6) * 0.22,
+            turn: own(7) * 6.3,
+            kind: Math.floor(own(8) * 25),
           };
         }),
       );
     }
+    const steps = angle => Math.round(angle * 16) / 16;
     function drawFloating(wave) {
+      const next = wave < 3 ? p.waves[wave + 1].y : p.front.y;
       for (const b of floating()) {
         if (b.wave !== wave) continue;
-        const size = SIZES[wave],
-          tilt = waveAt(wave, b.x + 8) - waveAt(wave, b.x - 8);
-        const sprite = Bottle.draw(
-          -1 + b.turn * 0.5 + Math.round(tilt * 0.7 + Math.sin(time + b.turn * 20)) * 0.06,
-          true,
-          true,
-          size,
-          b.kind,
-        );
+        const tilt = waveAt(wave, b.x + 8) - waveAt(wave, b.x - 8),
+          angle = steps(b.angle + tilt * 0.04 + Math.sin(time * 0.9 + b.turn) * 0.09),
+          sprite = Bottle.draw(angle, true, true, Math.round(b.size * 50) / 50, b.kind),
+          half = 30 * b.size * Math.abs(Math.sin(angle)) + 9 * b.size,
+          water = Math.round(waveAt(wave, b.x) + 1 + b.near * (next - p.waves[wave].y) * 0.55),
+          top = Math.round(water - half * 2 * b.out - (sprite.height / 2 - half) + Math.sin(time * 0.9 + b.turn)),
+          seen = Math.min(sprite.height, water - top),
+          left = Math.round(b.x - sprite.width / 2);
+        if (seen < 1) continue;
+        ctx.drawImage(sprite, 0, 0, sprite.width, seen, left, top, sprite.width, seen);
+        // what is under the water can still be seen a little
+        ctx.globalAlpha = 0.22;
         ctx.drawImage(
           sprite,
-          Math.round(b.x - sprite.width / 2),
-          Math.round(waveAt(wave, b.x) - 13 * size - sprite.height / 2),
+          0,
+          seen,
+          sprite.width,
+          sprite.height - seen,
+          left,
+          water,
+          sprite.width,
+          sprite.height - seen,
         );
+        ctx.globalAlpha = 1;
+        drawCollar(b, water, angle);
+      }
+    }
+    // the water breaks white around the glass
+    function drawCollar(b, water, angle) {
+      const wide = Math.max(2, Math.round((8 + Math.abs(Math.cos(angle)) * 18) * b.size));
+      ctx.fillStyle = p.colors.foam[0];
+      for (let x = -wide; x <= wide; x++)
+        if (hash(x, b.kind, Math.floor(time * 2)) > 0.35) ctx.fillRect(Math.round(b.x) + x, water, 1, 1);
+    }
+    // old ones went down long ago, some still sink and some lie in the sand
+    function drawSunken() {
+      const list = p.phone
+        ? [
+            [0.3, 1, -2.8, 0.42, 3],
+            [0.7, 0.42, -0.9, 0.36, 11],
+          ]
+        : [
+            [0.36, 1, -2.85, 0.5, 3],
+            [0.68, 1, -0.35, 0.4, 9],
+            [0.44, 0.5, -1.2, 0.34, 11],
+            [0.73, 0.7, -2.3, 0.44, 22],
+          ];
+      for (const [at, down, angle, size, kind] of list) {
+        const lies = down === 1,
+          x = at * p.W + (lies ? 0 : Math.sin(time * 0.25 + kind) * 7),
+          sprite = Bottle.draw(lies ? angle : steps(angle + Math.sin(time * 0.4 + kind) * 0.2), true, true, size, kind),
+          y = lies ? p.ground(x) - 7 * size : p.front.y + (p.H - p.front.y) * down + Math.sin(time * 0.3 + kind) * 4;
+        ctx.globalAlpha = lies ? 0.9 : 0.72;
+        ctx.drawImage(sprite, Math.round(x - sprite.width / 2), Math.round(y - sprite.height / 2));
+        ctx.globalAlpha = 1;
       }
     }
 
@@ -327,8 +378,8 @@ window.World = (() => {
       ctx.drawImage(p.picture, 0, 0);
       drawGlints(0, p.waves[0].y - 2);
       p.waves.forEach((wave, i) => {
-        drawFloating(i);
         drawWave(wave, i);
+        drawFloating(i);
         drawGlints(wave.y + 4, i < 3 ? p.waves[i + 1].y - 2 : p.H);
       });
       ctx.save();
@@ -336,6 +387,7 @@ window.World = (() => {
       ctx.drawImage(p.deep, 0, p.top);
       drawWhale();
       drawRays();
+      drawSunken();
       drawWeeds();
       drawSchool();
       animals.filter(a => !a.floats).forEach(drawAnimal);

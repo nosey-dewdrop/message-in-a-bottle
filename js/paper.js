@@ -3,7 +3,7 @@ window.Paper = (() => {
   'use strict';
   const { surface, patches, hash, dither, random, mix } = Pixel;
   const SIZE = 2; // one pixel of the drawing is two on the screen, like the sea
-  const SHEET = ['#d9c39c', '#e8d6b3', '#f3e6ca', '#faf1dc', '#fdf7e8'];
+  const SHEET = ['#a9b8da', '#cbd6ec', '#e4ebf7', '#f3f7fc', '#ffffff'];
 
   function sheet(s, W, H) {
     const torn = (along, seed) => 1.5 + patches(along / 7, 1, seed) * 2.6 + hash(along, 1, seed) * 0.9;
@@ -17,7 +17,7 @@ window.Paper = (() => {
         if (y === fold + 1) light += 0.7;
         if (edge < 1) light = 0.6;
         const color = SHEET[Math.max(0, Math.min(4, Math.round(light + (dither(x, y) - 0.5) * 0.5)))];
-        s.dot(x, y, hash(x, y, 9) > 0.996 ? mix(color, '#b99a6a', 0.45) : color);
+        s.dot(x, y, hash(x, y, 9) > 0.996 ? mix(color, '#8fa3cf', 0.45) : color);
       }
   }
 
@@ -86,16 +86,16 @@ window.Paper = (() => {
     for (let x = 6; x < W - 6; x++) {
       const side = Math.abs(x / W - 0.5) * 2,
         high = Math.max(0, side - 0.42) * 7 + patches(x / 9, 1, 21) * 1.5 - 0.6;
-      for (let y = 0; y < high; y++) s.dot(x, ground + 2 - y, y > high - 1.2 ? '#f0d29c' : '#dfb97c');
+      for (let y = 0; y < high; y++) s.dot(x, ground + 2 - y, y > high - 1.2 ? '#dfe7f5' : '#b9c7e3');
     }
     const chance = random(4);
-    weed(s, 13, ground, 31, 0);
-    weed(s, 21, ground, 22, 2);
-    coral(s, 34, ground, 9, -1.55, chance);
-    star(s, 48, ground - 3, 7);
-    weed(s, W - 13, ground, 27, 1);
-    shell(s, W - 27, ground, 8);
-    coral(s, W - 44, ground, 6, -1.6, chance);
+    weed(s, 11, ground, 27, 0);
+    weed(s, 18, ground, 17, 2);
+    coral(s, 29, ground, 6, -1.55, chance);
+    star(s, 44, ground - 2, 5);
+    weed(s, W - 11, ground, 23, 1);
+    shell(s, W - 24, ground, 6);
+    coral(s, W - 38, ground, 4.5, -1.6, chance);
   }
 
   function draw(canvas, width, height, withFoot) {
