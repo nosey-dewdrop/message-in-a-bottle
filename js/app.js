@@ -9,7 +9,12 @@
   let language = (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en';
   let draft = '';
   const words = () => Words[language];
-  const world = World.create({ canvas: $('#sea'), calm, onAway: () => paper.hidden || close() });
+  const world = World.create({
+    canvas: $('#sea'),
+    calm,
+    onAway: () => $('textarea', paper) || paper.hidden || close(),
+    onLanded: () => landed(),
+  });
 
   // ---------------------------------------------------------------- one sheet of paper
   const element = (tag, text, name) => {
@@ -33,6 +38,7 @@
   const drawSheet = () =>
     paper.hidden || Paper.draw(sheet, paper.offsetWidth, paper.offsetHeight, !!$('textarea', paper));
   addEventListener('resize', drawSheet);
+  const note = Note.create(paper, drawSheet);
   function open(...content) {
     const inside = element('div'),
       shut = button('', 'close', close);
@@ -60,7 +66,7 @@
   // ---------------------------------------------------------------- writing
   function write() {
     const text = element('textarea'),
-      send = button(words().send, 'main', () => (TROUBLE.test(draft) ? help() : throwIt()));
+      send = button(words().send, 'main', () => (TROUBLE.test(draft) ? help() : putInBottle()));
     text.maxLength = 4000;
     text.placeholder = words().placeholder;
     text.setAttribute('aria-label', words().sheet);
@@ -71,26 +77,29 @@
       send.disabled = !draft.trim();
     };
     open(text, row(send));
+    paper.append(note.corner(text));
     text.focus({ preventScroll: true });
   }
-  // the sheet gets small and falls to the place where its bottle comes up
-  const ROLL = 420;
-  function rollUp() {
-    if (calm) return close();
-    paper.classList.add('rolling');
-    setTimeout(() => {
-      paper.classList.remove('rolling');
-      close();
-    }, ROLL);
-  }
-  function throwIt() {
-    draft = '';
-    rollUp();
-    // the sentence stays away while the letter goes down
+  // the sheet gets small and becomes a bottle in the hand, the visitor throws it
+  const ROLL = 300;
+  function putInBottle() {
+    const box = paper.getBoundingClientRect();
     document.body.classList.add('throwing');
-    setTimeout(world.throwLetter, calm ? 0 : ROLL);
-    setTimeout(() => news(words().sent), 9000);
-    setTimeout(() => document.body.classList.remove('throwing'), 13000);
+    paper.classList.add('rolling');
+    setTimeout(
+      () => {
+        paper.classList.remove('rolling');
+        close();
+        world.hold(box.x + box.width / 2, box.y + box.height / 2);
+      },
+      calm ? 0 : ROLL,
+    );
+  }
+  function landed() {
+    draft = '';
+    note.reset();
+    setTimeout(() => news(words().sent), 8000);
+    setTimeout(() => document.body.classList.remove('throwing'), 12000);
   }
   // our own words may hold a link, never those of a visitor
   function line(text) {
@@ -101,7 +110,7 @@
   function help() {
     const lines = words().help.map(line);
     const back = button(words().back, 'main', write),
-      anyway = button(words().anyway, 'plain', throwIt);
+      anyway = button(words().anyway, 'plain', putInBottle);
     open(element('h2', words().helpTitle), ...lines, row(back, anyway));
   }
   function how() {
@@ -123,7 +132,16 @@
   };
   $('#how').onclick = how;
   $('#write').onclick = write;
-  addEventListener('keydown', event => event.key === 'Escape' && !paper.hidden && close());
+  addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !paper.hidden) close();
+    if (!world.inHand()) return;
+    if (event.key === 'Enter' || event.key === ' ') world.toss();
+    if (event.key === 'Escape') {
+      world.takeBack();
+      document.body.classList.remove('throwing');
+      write();
+    }
+  });
 
   speak();
 })();

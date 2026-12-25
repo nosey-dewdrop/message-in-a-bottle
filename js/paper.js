@@ -93,9 +93,9 @@ window.Paper = (() => {
     weed(s, 18, ground, 17, 2);
     coral(s, 29, ground, 6, -1.55, chance);
     star(s, 44, ground - 2, 5);
-    weed(s, W - 11, ground, 23, 1);
-    shell(s, W - 24, ground, 6);
-    coral(s, W - 38, ground, 4.5, -1.6, chance);
+    weed(s, W - 17, ground, 23, 1);
+    shell(s, W - 30, ground, 6);
+    coral(s, W - 44, ground, 4.5, -1.6, chance);
   }
 
   function draw(canvas, width, height, withFoot) {

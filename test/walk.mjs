@@ -93,8 +93,42 @@ try {
   await type('Bunu kimseye anlatmadım.\nİşten ayrıldım, her sabah kütüphaneye gidiyorum.');
   await wait(150);
   await shot('2-write');
+  const box = () =>
+    ev(`(()=>{const r=document.querySelector('#paper').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()`);
+  const drag = async (from, to, moves = 6) => {
+    const mouse = (type, [x, y], button = 'left') =>
+      send('Input.dispatchMouseEvent', { type, x, y, button, buttons: button === 'none' ? 0 : 1, clickCount: 1 });
+    await mouse('mouseMoved', from, 'none');
+    await mouse('mousePressed', from);
+    for (let i = 1; i <= moves; i++) {
+      await mouse(
+        'mouseMoved',
+        [0, 1].map(k => from[k] + ((to[k] - from[k]) * i) / moves),
+      );
+      await wait(12);
+    }
+    await mouse('mouseReleased', to);
+    await wait(60);
+  };
+  let was = await box();
+  const wider = phone ? 8 : 30; // a phone has little room beside the letter
+  await drag([was[0] + 60, was[1] + 16], [was[0] + 90, was[1] + 56]);
+  let is = await box();
+  if (Math.abs(is[0] - was[0] - 30) > 2 || Math.abs(is[1] - was[1] - 40) > 2) fail('the letter cannot be carried');
+  was = is;
+  await drag([was[0] + was[2] - 14, was[1] + was[3] - 14], [was[0] + was[2] - 14 + wider, was[1] + was[3] + 36]);
+  is = await box();
+  if (Math.abs(is[2] - was[2] - wider) > 2 || Math.abs(is[3] - was[3] - 50) > 2) fail('the letter does not grow');
+  if (Math.abs(is[0] - was[0]) > 2 || Math.abs(is[1] - was[1]) > 2) fail('the letter jumps while it grows');
+  await shot('2b-larger');
   await press('#paper .main');
-  await wait(600);
+  await wait(300);
+  await shot('2c-in-hand');
+  const hand = [is[0] + is[2] / 2, is[1] + is[3] / 2];
+  await drag(hand, [hand[0] + 60, hand[1] - 70]);
+  await wait(120);
+  await shot('2d-in-the-air');
+  await wait(900);
   await shot('3-splash');
   await wait(5200);
   await shot('4-sinking');
@@ -102,7 +136,7 @@ try {
   await shot('5-deep');
   if (!(await ev(`document.querySelector('#news').classList.contains('on')`)))
     fail('nobody said that the letter is gone');
-  await wait(4000);
+  await wait(4500);
   await press('#write');
   if (await ev(`document.querySelector('textarea').value`)) fail('the thrown letter came back');
   await type('artık yaşamak istemiyorum');

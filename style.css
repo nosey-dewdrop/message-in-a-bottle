@@ -39,6 +39,7 @@ button {
   display: none !important;
 }
 #sea {
+  touch-action: none;
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -203,7 +204,9 @@ main p {
   z-index: 4;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)));
+  cursor: grab;
+  touch-action: none;
   width: min(460px, 88vw);
   max-height: calc(100dvh - 90px);
   display: flex;
@@ -216,15 +219,38 @@ main p {
   image-rendering: pixelated;
   filter: drop-shadow(0 14px 22px rgb(8 10 36 / 0.45));
 }
+#paper:active {
+  cursor: grabbing;
+}
 #paper.rolling {
   transition:
-    transform 0.42s cubic-bezier(0.6, 0, 0.9, 0.5),
-    opacity 0.12s 0.32s;
-  transform: translate(-50%, 4vh) rotate(-24deg) scale(0.07, 0.1);
+    transform 0.3s ease-in,
+    opacity 0.08s 0.24s;
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(-32deg) scale(0.08, 0.16);
   opacity: 0;
   pointer-events: none;
 }
-#paper > div {
+/* the lower right corner makes the letter larger or smaller */
+.corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  height: 40px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.corner::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 12px;
+  height: 12px;
+  background: #5d74ad;
+  clip-path: polygon(8px 0, 12px 0, 12px 12px, 0 12px, 0 8px, 4px 8px, 4px 4px, 8px 4px);
+}
+#paper > div:not(.corner) {
   position: relative;
   width: 100%;
   padding: 46px 54px 40px;
@@ -234,8 +260,9 @@ main p {
 /* the letter is a small note, the sea stays visible around it */
 #paper.note {
   width: 292px;
+  top: 43%;
 }
-#paper.note > div {
+#paper.note > div:not(.corner) {
   padding: 34px 28px 34px;
 }
 #paper.note textarea {
@@ -333,6 +360,8 @@ h2 {
   font-weight: 600;
 }
 textarea {
+  touch-action: pan-y;
+  cursor: text;
   display: block;
   width: 100%;
   height: min(330px, 46dvh);
@@ -406,7 +435,7 @@ textarea::placeholder {
     font-size: 18px;
     margin: 12px 0 20px;
   }
-  #paper > div {
+  #paper > div:not(.corner) {
     padding: 44px 26px 28px;
   }
   textarea {

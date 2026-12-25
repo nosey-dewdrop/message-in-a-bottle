@@ -6,7 +6,7 @@ window.World = (() => {
   const SIZES = [0.15, 0.22, 0.34, 0.5, 0.68]; // a bottle on every wave, from far to near
   const FALL = 15; // seconds until a letter is gone
 
-  function create({ canvas, calm, onAway }) {
+  function create({ canvas, calm, onAway, onLanded }) {
     const ctx = canvas.getContext('2d');
     let p,
       scale,
@@ -149,7 +149,7 @@ window.World = (() => {
         }),
       );
     }
-    const steps = angle => Math.round(angle * 16) / 16;
+    const steps = angle => Math.round((angle % (Math.PI * 2)) * 16) / 16;
     function drawFloating(wave) {
       const next = wave < 3 ? p.waves[wave + 1].y : p.front.y;
       for (const b of floating()) {
@@ -302,29 +302,37 @@ window.World = (() => {
     }
 
     // ---------------------------------------------------------------- the visitor's letter: a splash, a moment on the water, then down
-    function drawLetter() {
-      const age = time - letter.born,
-        x = p.W * 0.5 + Math.sin(age * 0.8) * (3 + age),
-        down = Math.max(0, age - 2.6) / (FALL - 2.6);
-      const drop = age < 0.5 ? (1 - age / 0.5) ** 2 * -70 : 0,
-        y = lineAt(x) + drop - 6 + down * (p.H - p.front.y + 6);
-      if (age > 0.5 && !letter.splash) {
-        letter.splash = true;
-        rings.push({ x, born: time });
+    function drawLetter(seconds) {
+      if (letter.move(seconds, lineAt, p.W)) {
+        letter.born = time;
+        rings.push({ x: letter.x, born: time });
+        onLanded();
       }
-      if (age > 0.6 && Math.random() < 0.2)
-        bubbles.push({ x: x + Math.random() * 10 - 5, y: y + 4, turn: Math.random() * 6 });
-      const sprite = Bottle.draw(
-        Math.round((-1 + Math.sin(age * 0.7) * 0.3 + down * 1.7) * 14) / 14,
-        true,
-        true,
-        0.7,
-        letter.kind,
-      );
+      if (letter.state === 'water') return drawSinking();
+      const waits = letter.state === 'held' && !letter.grip,
+        angle = letter.angle + (waits ? Math.sin(time * 5) * 0.12 * Math.max(0, Math.sin(time * 1.3)) : 0),
+        sprite = Bottle.draw(steps(angle), true, true, 0.8, letter.kind),
+        x = Math.round(letter.x - sprite.width / 2),
+        y = Math.round(letter.y - sprite.height / 2 + (waits ? Math.sin(time * 2) * 2 : 0));
+      if (letter.state === 'held') ctx.drawImage(Bottle.outline(sprite), x, y);
+      ctx.drawImage(sprite, x, y);
+    }
+    function drawSinking() {
+      const age = time - letter.born,
+        x = letter.x + Math.sin(age * 0.8) * (3 + age),
+        down = Math.max(0, age - 2.1) / (FALL - 2.6),
+        dip = Math.sin(Math.min(1, age / 0.9) * Math.PI) * 13,
+        y = lineAt(x) + dip - 6 + down * (p.H - p.front.y + 6);
+      if (Math.random() < 0.2) bubbles.push({ x: x + Math.random() * 10 - 5, y: y + 4, turn: Math.random() * 6 });
+      // it turns from the angle it fell with to the one it floats with
+      const rest = -1 + Math.sin(age * 0.7) * 0.3 + down * 1.7,
+        still = Math.min(1, age / 1.2),
+        turns = Math.round((letter.from - rest) / (Math.PI * 2)) * Math.PI * 2,
+        sprite = Bottle.draw(steps((letter.from - turns) * (1 - still) + rest * still), true, true, 0.75, letter.kind);
       ctx.globalAlpha = clamp((1 - down) * 4, 0, 1);
       ctx.drawImage(sprite, Math.round(x - sprite.width / 2), Math.round(y - sprite.height / 2));
       ctx.globalAlpha = 1;
-      if (age > FALL) letter = null;
+      if (down >= 1) letter = null;
     }
     function drawSplash() {
       rings = rings.filter(r => time - r.born < 1.1);
@@ -396,13 +404,15 @@ window.World = (() => {
       drawDust();
       drawBubbles(seconds);
       ctx.restore();
-      if (letter) drawLetter();
+      if (letter) drawLetter(seconds);
       drawLine();
       drawSplash();
     }
     function frame(now) {
       requestAnimationFrame(frame);
-      if (now - last < 1000 / PICTURES_A_SECOND || document.hidden) return;
+      // a bottle in the hand or in the air has to follow at once
+      const quick = letter && letter.state !== 'water';
+      if (now - last < (quick ? 14 : 1000 / PICTURES_A_SECOND) || document.hidden) return;
       const seconds = Math.min(0.15, (now - last) / 1000),
         still = calm && !letter;
       last = now;
@@ -426,6 +436,10 @@ window.World = (() => {
     canvas.onpointerdown = event => {
       const x = event.clientX / scale,
         y = event.clientY / scale;
+      if (letter?.isNear(x, y)) {
+        canvas.setPointerCapture(event.pointerId);
+        return letter.take(x, y);
+      }
       onAway();
       if (y < lineAt(x)) return;
       for (let i = 0; i < 5; i++) bubbles.push({ x: x + Math.random() * 12 - 6, y: y + Math.random() * 8, turn: i });
@@ -435,12 +449,19 @@ window.World = (() => {
           a.fear = 1.1;
         }
     };
+    canvas.onpointermove = event => {
+      const x = event.clientX / scale,
+        y = event.clientY / scale;
+      if (letter?.grip) letter.carry(x, y);
+      canvas.style.cursor = letter?.grip ? 'grabbing' : letter?.isNear(x, y) ? 'grab' : '';
+    };
+    canvas.onpointerup = canvas.onpointercancel = () => letter?.grip && letter.letGo();
+    // puts a bottle into the hand, at a place of the screen
+    const hold = (x, y) =>
+      (letter = Throw.create({ x: x / scale, y: y / scale, kind: Math.floor(Math.random() * 25) }));
     build();
     requestAnimationFrame(frame);
-    return {
-      throwLetter: () => (letter = { born: time, kind: Math.floor(Math.random() * 25) }),
-      sinking: () => !!letter,
-    };
+    return { hold, inHand: () => letter?.state === 'held', toss: () => letter.toss(), takeBack: () => (letter = null) };
   }
   return { create };
 })();

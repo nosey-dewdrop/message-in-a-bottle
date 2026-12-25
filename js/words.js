@@ -8,7 +8,7 @@ window.Words = {
     close: 'kapat',
     sheet: 'mektubun',
     placeholder: 'kimsenin bilmediği bir şey yaz.',
-    send: 'denize at',
+    send: 'şişeye koy',
     sent: 'deniz aldı.',
     bottles: 'şişeler',
     rules: [
@@ -22,7 +22,7 @@ window.Words = {
       'tehlikedeysen <a href="tel:112">112</a>’yi ara. yakınında güvendiğin biri varsa yanına git ya da onu ara.',
     ],
     back: 'mektuba dön',
-    anyway: 'yine de denize at',
+    anyway: 'yine de şişeye koy',
   },
   en: {
     title: 'write a letter, throw it to the sea.',
@@ -32,7 +32,7 @@ window.Words = {
     close: 'close',
     sheet: 'your letter',
     placeholder: 'write something nobody knows.',
-    send: 'throw it to the sea',
+    send: 'put it in a bottle',
     sent: 'the sea has it.',
     bottles: 'bottles',
     rules: [
@@ -46,6 +46,6 @@ window.Words = {
       'if you’re in danger, call your local emergency number, <a href="tel:112">112</a> in Türkiye and Europe. if someone you trust is near, go to them or call them.',
     ],
     back: 'back to the letter',
-    anyway: 'throw it anyway',
+    anyway: 'put it in a bottle anyway',
   },
 };
