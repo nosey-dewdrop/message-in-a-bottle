@@ -1,31 +1,50 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>message in a bottle</title>
-    <meta name="description" content="mektup yaz, denize at. anonim." />
-    <link rel="stylesheet" href="style.css" />
+    <title>message in a bottle, write a letter and throw it to the sea</title>
+    <meta
+      name="description"
+      content="write a letter nobody will read, put it in a bottle and throw it to the sea. anonymous, nothing is saved, no account."
+    />
+    <link rel="canonical" href="https://messageinabottle.noseydewdrop.com/" />
+    <link rel="alternate" hreflang="en" href="https://messageinabottle.noseydewdrop.com/" />
+    <link rel="alternate" hreflang="tr" href="https://messageinabottle.noseydewdrop.com/tr/" />
+    <link rel="alternate" hreflang="x-default" href="https://messageinabottle.noseydewdrop.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="message in a bottle" />
+    <meta property="og:title" content="write a letter, throw it to the sea" />
+    <meta property="og:description" content="anonymous. no one ever reads it." />
+    <meta property="og:url" content="https://messageinabottle.noseydewdrop.com/" />
+    <meta property="og:image" content="https://messageinabottle.noseydewdrop.com/img/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0a102e" />
     <meta name="author" content="noseydewdrop" />
     <link rel="author" href="https://noseydewdrop.com" />
+    <link rel="icon" type="image/png" href="img/icon.png" />
+    <link rel="apple-touch-icon" href="img/touch.png" />
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <canvas id="sea" aria-hidden="true"></canvas>
 
     <header>
       <p id="name">message in a bottle</p>
-      <button id="how" data-word="how">nasıl işliyor?</button>
-      <button id="language">en</button>
+      <button id="how" data-word="how">how does it work?</button>
+      <button id="language">tr</button>
     </header>
     <main>
-      <h1 data-word="title">mektup yaz, denize at.</h1>
-      <p><span data-word="under">anonim. kimse okumaz.</span><br /><span id="count">şişeler: 23</span></p>
-      <button id="write" data-word="write">mektup yaz</button>
+      <h1 data-word="title">write a letter, throw it to the sea.</h1>
+      <p><span data-word="under">anonymous. no one ever reads it.</span><br /><span id="count">bottles: 23</span></p>
+      <button id="write" data-word="write">write a letter</button>
     </main>
 
     <a id="made" href="https://noseydewdrop.com">made by noseydewdrop</a>
 
-    <section id="paper" role="dialog" aria-label="mektup" hidden></section>
+    <section id="paper" role="dialog" aria-label="letter" hidden></section>
     <p id="news" role="status"></p>
 
     <script src="js/pixel.js"></script>
@@ -37,7 +56,7 @@
     <script src="js/life.js"></script>
     <script src="js/paper.js"></script>
     <script src="js/note.js"></script>
-    <script src="js/throw.js"></script>
+    <script src="js/food.js"></script>
     <script src="js/world.js"></script>
     <script src="js/app.js"></script>
   </body>

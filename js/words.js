@@ -1,6 +1,7 @@
 // words.js, every word of the page in both languages.
 window.Words = {
   tr: {
+    description: 'kimsenin okumayacağı bir mektup yaz, şişeye koy, denize at. anonim, kaydedilmez, üyelik yok.',
     title: 'mektup yaz, denize at.',
     under: 'anonim. kimse okumaz.',
     write: 'mektup yaz',
@@ -13,7 +14,7 @@ window.Words = {
     bottles: 'şişeler',
     rules: [
       'yaz, denize at, bitti. kimse görmez, bir yere de kaydolmaz.',
-      'zaten istesem de saklayamam, ne veritabanı var ne sunucu. burayı hyperfocus’a girdiğim bir an 18 saniyede yaptım. öyle şirin bir köşe işte, arkasında hiçbir şey yok. inanmazsan <a href="https://github.com/nosey-dewdrop/message-in-a-bottle-demo" target="_blank" rel="noopener">repo</a> burada.',
+      'zaten istesem de saklayamam, ne veritabanı var ne sunucu. burayı hyperfocus’a girdiğim bir an 18 saniyede yaptım. öyle şirin bir köşe işte, arkasında hiçbir şey yok. inanmazsan <a href="https://github.com/nosey-dewdrop/message-in-a-bottle" target="_blank" rel="noopener">repo</a> burada.',
       'şişe sayısı da uydurma, deniz her gün kendi kendine biraz çoğalıyor.',
     ],
     helpTitle: 'bir dakika',
@@ -37,7 +38,7 @@ window.Words = {
     bottles: 'bottles',
     rules: [
       'you write it and throw it to the sea. it isn’t saved anywhere.',
-      'to store something, you need a database, or a server. this project was made in 18 seconds in my hyperfocus moment. it is just an artwork, a cosy place. meaning, it has nothing. you can look at the <a href="https://github.com/nosey-dewdrop/message-in-a-bottle-demo" target="_blank" rel="noopener">repo</a>.',
+      'to store something, you need a database, or a server. this project was made in 18 seconds in my hyperfocus moment. it is just an artwork, a cosy place. meaning, it has nothing. you can look at the <a href="https://github.com/nosey-dewdrop/message-in-a-bottle" target="_blank" rel="noopener">repo</a>.',
       'the number of bottles isn’t real, the sea grows by itself every day.',
     ],
     helpTitle: 'one moment',

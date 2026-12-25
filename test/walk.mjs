@@ -78,6 +78,18 @@ try {
       });
     await wait(500);
   };
+  const until = async (question, longest) => {
+    for (let spent = 0; spent < longest; spent += 200) {
+      if (await ev(question)) return true;
+      await wait(200);
+    }
+    return false;
+  };
+  const feed = async ([x, y]) => {
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+    await wait(100);
+  };
   const type = text => send('Input.insertText', { text });
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', {
@@ -94,6 +106,12 @@ try {
   await send('Page.navigate', { url: new URL('../index.html', import.meta.url).href });
   await wait(2200);
   await shot('1-sea');
+  // a pinch of food sinks and the fish eat it before it would vanish by itself
+  await feed([w * 0.5, h * 0.78]);
+  if (!(await ev('Food.count()'))) fail('a touch gives no food');
+  await wait(2500);
+  await shot('1b-fed');
+  if (!(await until('Food.count() === 0', 16000))) fail('the fish do not eat');
   await press('#write');
   await type('Bunu kimseye anlatmadım.\nİşten ayrıldım, her sabah kütüphaneye gidiyorum.');
   await wait(150);
@@ -128,19 +146,17 @@ try {
   await shot('2b-larger');
   await press('#paper .main');
   await wait(300);
-  await shot('2c-in-hand');
-  const hand = [is[0] + is[2] / 2, is[1] + is[3] / 2];
-  await drag(hand, [hand[0] + 60, hand[1] - 70]);
-  await wait(120);
-  await shot('2d-in-the-air');
+  await wait(150);
+  await shot('2c-falling');
   await wait(900);
   await shot('3-splash');
+  // the pictures take their own time, so the sentence is watched for beside them
+  const told = until(`document.querySelector('#news').classList.contains('on')`, 14000);
   await wait(5200);
   await shot('4-sinking');
   await wait(4300);
   await shot('5-deep');
-  if (!(await ev(`document.querySelector('#news').classList.contains('on')`)))
-    fail('nobody said that the letter is gone');
+  if (!(await told)) fail('nobody said that the letter is gone');
   await wait(4500);
   await press('#write');
   if (await ev(`document.querySelector('textarea').value`)) fail('the thrown letter came back');

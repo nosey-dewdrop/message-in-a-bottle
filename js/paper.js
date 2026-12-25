@@ -98,15 +98,34 @@ window.Paper = (() => {
     coral(s, W - 44, ground, 4.5, -1.6, chance);
   }
 
+  // one large sheet is painted once, every size is put together from its four quarters
+  const large = {};
+  function largeSheet(W, H, withFoot) {
+    const kept = large[withFoot];
+    if (kept && kept.width >= W && kept.height >= H) return kept;
+    const s = surface(Math.max(W, 352), Math.max(H, 380));
+    sheet(s, s.width, s.height);
+    if (withFoot) foot(s, s.width, s.height);
+    return (large[withFoot] = s.canvas());
+  }
   function draw(canvas, width, height, withFoot) {
     const W = Math.round(width / SIZE),
       H = Math.round(height / SIZE),
-      s = surface(W, H);
-    sheet(s, W, H);
-    if (withFoot) foot(s, W, H);
+      from = largeSheet(W, H, withFoot),
+      ctx = canvas.getContext('2d'),
+      left = W >> 1,
+      high = H >> 1;
     canvas.width = W;
     canvas.height = H;
-    canvas.getContext('2d').drawImage(s.canvas(), 0, 0);
+    for (const [x, wide] of [
+      [0, left],
+      [left, W - left],
+    ])
+      for (const [y, tall] of [
+        [0, high],
+        [high, H - high],
+      ])
+        ctx.drawImage(from, x && from.width - wide, y && from.height - tall, wide, tall, x, y, wide, tall);
   }
   return { draw };
 })();

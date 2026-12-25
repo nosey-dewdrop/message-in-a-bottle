@@ -227,7 +227,9 @@ window.World = (() => {
               y: high() + hash(seed, 2, 3) * (low() - high()),
               way: hash(seed, 3, 3) > 0.5 ? 1 : -1,
               turn: hash(seed, 4, 3) * 6,
-              fear: 0,
+              own: seed,
+              vx: 0,
+              vy: 0,
               ...more,
             });
           }
@@ -266,17 +268,42 @@ window.World = (() => {
       ctx.globalAlpha = 1;
     }
     function moveAnimal(a, seconds) {
-      a.fear = Math.max(0, a.fear - seconds);
       if (a.floats) {
         a.x += Math.sin(time * 0.2 + a.turn) * seconds * 3;
         a.y += Math.sin(time * 0.33 + a.turn * 2) * seconds * 4;
-      } else {
-        a.x += a.way * a.speed * (a.fear ? 7 : 1) * seconds;
-        a.y += Math.sin(time * 0.5 + a.turn) * seconds * 2.4;
-        if (a.x > p.W + 44) a.way = -1;
-        if (a.x < -44) a.way = 1;
+      } else swim(a, seconds);
+      a.y = clamp(a.y, high() + (a.kind === 'turtle' ? 8 : 0), low() + 14);
+    }
+    // it goes its way, and comes when there is something to eat
+    function swim(a, seconds) {
+      const crumb = Food.closest(a.x, a.y, a.own),
+        slow = a.kind === 'turtle' ? 0.45 : 1,
+        mouth = a.kind === 'turtle' ? 20 : 11;
+      a.hungry = !!crumb;
+      let vx = a.way * a.speed,
+        vy = a.y > low() ? -5 : Math.sin(time * 0.5 + a.turn) * 2.4;
+      if (crumb) {
+        const side = crumb.x - a.x;
+        if (Math.abs(side) > 5) a.way = Math.sign(side);
+        const x = crumb.x - a.way * mouth - a.x,
+          y = crumb.y - a.y,
+          far = Math.hypot(x, y) || 1,
+          speed = Math.min(64, 18 + far * 0.8) * slow;
+        [vx, vy] = [(x / far) * speed, (y / far) * speed];
+        if (far < 5) eat(a, crumb);
       }
-      a.y = clamp(a.y, high() + (a.kind === 'turtle' ? 8 : 0), low());
+      // a fish needs a moment to get faster and to stop
+      const quick = Math.min(1, seconds * 3.4);
+      a.vx += (vx - a.vx) * quick;
+      a.vy += (vy - a.vy) * quick;
+      a.x += a.vx * seconds;
+      a.y += a.vy * seconds;
+      if (a.x > p.W + 44) a.way = -1;
+      if (a.x < -44) a.way = 1;
+    }
+    function eat(a, crumb) {
+      crumb.eaten = true;
+      if (Math.random() < 0.6) bubbles.push({ x: crumb.x, y: crumb.y - 3, turn: a.turn });
     }
     function drawWeeds() {
       for (const w of weeds) {
@@ -302,20 +329,19 @@ window.World = (() => {
     }
 
     // ---------------------------------------------------------------- the visitor's letter: a splash, a moment on the water, then down
+    const GRAVITY = 420;
     function drawLetter(seconds) {
-      if (letter.move(seconds, lineAt, p.W)) {
-        letter.born = time;
+      if (letter.born) return drawSinking();
+      letter.speed += GRAVITY * seconds;
+      letter.y += letter.speed * seconds;
+      letter.angle += seconds * 1.6;
+      if (letter.y > lineAt(letter.x)) {
+        Object.assign(letter, { born: time, from: letter.angle });
         rings.push({ x: letter.x, born: time });
-        onLanded();
+        return onLanded();
       }
-      if (letter.state === 'water') return drawSinking();
-      const waits = letter.state === 'held' && !letter.grip,
-        angle = letter.angle + (waits ? Math.sin(time * 5) * 0.12 * Math.max(0, Math.sin(time * 1.3)) : 0),
-        sprite = Bottle.draw(steps(angle), true, true, 0.8, letter.kind),
-        x = Math.round(letter.x - sprite.width / 2),
-        y = Math.round(letter.y - sprite.height / 2 + (waits ? Math.sin(time * 2) * 2 : 0));
-      if (letter.state === 'held') ctx.drawImage(Bottle.outline(sprite), x, y);
-      ctx.drawImage(sprite, x, y);
+      const sprite = Bottle.draw(steps(letter.angle), true, true, 0.8, letter.kind);
+      ctx.drawImage(sprite, Math.round(letter.x - sprite.width / 2), Math.round(letter.y - sprite.height / 2));
     }
     function drawSinking() {
       const age = time - letter.born,
@@ -353,7 +379,7 @@ window.World = (() => {
 
     // ---------------------------------------------------------------- the night
     const drawAnimal = a =>
-      show(a.kind, a.x, a.y, a.way, time * (a.floats ? 3 : a.kind === 'turtle' ? 3.4 : a.fear ? 16 : 7) + a.turn);
+      show(a.kind, a.x, a.y, a.way, time * (a.floats ? 3 : a.kind === 'turtle' ? 3.4 : a.hungry ? 13 : 7) + a.turn);
     // at night the water is dark, only the jellyfish and the dust shine
     function darken() {
       ctx.globalCompositeOperation = 'multiply';
@@ -404,21 +430,23 @@ window.World = (() => {
       drawDust();
       drawBubbles(seconds);
       ctx.restore();
+      Food.draw(ctx);
       if (letter) drawLetter(seconds);
       drawLine();
       drawSplash();
     }
     function frame(now) {
       requestAnimationFrame(frame);
-      // a bottle in the hand or in the air has to follow at once
-      const quick = letter && letter.state !== 'water';
+      // a bottle that falls needs more pictures
+      const quick = letter && !letter.born;
       if (now - last < (quick ? 14 : 1000 / PICTURES_A_SECOND) || document.hidden) return;
       const seconds = Math.min(0.15, (now - last) / 1000),
-        still = calm && !letter;
+        still = calm && !letter && !Food.count();
       last = now;
       if (!still) {
         time += seconds;
         moveSchool();
+        Food.move(seconds, lineAt, p.ground);
         animals.forEach(a => moveAnimal(a, seconds));
       }
       draw(still ? 0 : seconds);
@@ -432,36 +460,26 @@ window.World = (() => {
       clearTimeout(resize);
       resize = setTimeout(build, 180);
     });
-    // fish swim away from a finger
+    // a touch feeds the fish, a finger that stays down goes on
+    let fed = 0;
+    const feed = event => {
+      fed = performance.now();
+      Food.drop(event.clientX / scale, event.clientY / scale);
+    };
     canvas.onpointerdown = event => {
-      const x = event.clientX / scale,
-        y = event.clientY / scale;
-      if (letter?.isNear(x, y)) {
-        canvas.setPointerCapture(event.pointerId);
-        return letter.take(x, y);
-      }
       onAway();
-      if (y < lineAt(x)) return;
-      for (let i = 0; i < 5; i++) bubbles.push({ x: x + Math.random() * 12 - 6, y: y + Math.random() * 8, turn: i });
-      for (const a of animals)
-        if (!a.floats && Math.hypot(a.x - x, a.y - y) < 60) {
-          a.way = a.x < x ? -1 : 1;
-          a.fear = 1.1;
-        }
+      feed(event);
     };
-    canvas.onpointermove = event => {
-      const x = event.clientX / scale,
-        y = event.clientY / scale;
-      if (letter?.grip) letter.carry(x, y);
-      canvas.style.cursor = letter?.grip ? 'grabbing' : letter?.isNear(x, y) ? 'grab' : '';
-    };
-    canvas.onpointerup = canvas.onpointercancel = () => letter?.grip && letter.letGo();
-    // puts a bottle into the hand, at a place of the screen
-    const hold = (x, y) =>
-      (letter = Throw.create({ x: x / scale, y: y / scale, kind: Math.floor(Math.random() * 25) }));
+    canvas.onpointermove = event => event.buttons && performance.now() - fed > 140 && feed(event);
+    // a bottle falls from a place of the screen
+    function drop(atX, atY) {
+      const x = clamp(atX / scale, 20, p.W - 20),
+        y = Math.min(atY / scale, lineAt(x) - 30);
+      letter = { x, y, speed: 0, angle: -1, kind: Math.floor(Math.random() * 25) };
+    }
     build();
     requestAnimationFrame(frame);
-    return { hold, inHand: () => letter?.state === 'held', toss: () => letter.toss(), takeBack: () => (letter = null) };
+    return { drop };
   }
   return { create };
 })();

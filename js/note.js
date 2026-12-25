@@ -1,74 +1,116 @@
-// note.js, the sheet can be taken and carried anywhere, a letter also grows and shrinks from its corner.
+// note.js, the sheet is taken anywhere on it and carried, a letter also changes its size from its four corners.
 window.Note = (() => {
   'use strict';
-  const LEAST = { width: 220, height: 84 };
+  const LEAST = { width: 220, height: 84 },
+    WIDEST = 700,
+    EDGE = 8,
+    MENU = 60,
+    SLACK = 5; // a finger that moved less than this only touched
   const between = (value, least, most) => Math.max(least, Math.min(most, value));
 
   function create(paper, redraw) {
     let dx = 0,
-      dy = 0;
-    const put = () => {
-      paper.style.setProperty('--dx', dx + 'px');
-      paper.style.setProperty('--dy', dy + 'px');
-    };
-    // calls move(x, y) with the way from the first touch until the finger goes up
-    function follow(event, move) {
-      const from = [event.clientX, event.clientY],
-        target = event.currentTarget,
-        go = e => move(e.clientX - from[0], e.clientY - from[1]);
-      event.preventDefault();
-      target.setPointerCapture(event.pointerId);
-      target.addEventListener('pointermove', go);
-      const end = () => target.removeEventListener('pointermove', go);
-      target.addEventListener('pointerup', end, { once: true });
-      target.addEventListener('pointercancel', end, { once: true });
+      dy = 0,
+      asked = 0;
+    const put = () => paper.style.setProperty('translate', `${dx}px ${dy}px`);
+    // the screen shows one picture at a time, more work than that is only a delay
+    function soon(act) {
+      cancelAnimationFrame(asked);
+      asked = requestAnimationFrame(act);
     }
-    // never under the menu and never off the screen
-    function keepInside() {
+    // calls move(x, y) with the way from the first touch until the finger goes up
+    function follow(event, name, move) {
+      const from = [event.clientX, event.clientY],
+        id = event.pointerId;
+      let began = false;
+      const go = e => {
+        if (e.pointerId !== id) return;
+        const x = e.clientX - from[0],
+          y = e.clientY - from[1];
+        if (!began && Math.hypot(x, y) < SLACK) return;
+        if (!began) {
+          began = true;
+          document.body.classList.add(name);
+          getSelection()?.removeAllRanges();
+        }
+        e.preventDefault();
+        soon(() => move(x, y));
+      };
+      const end = e => {
+        if (e.pointerId !== id) return;
+        document.body.classList.remove(name);
+        for (const [type, act] of Object.entries(acts)) removeEventListener(type, act);
+      };
+      const acts = { pointermove: go, pointerup: end, pointercancel: end };
+      for (const [type, act] of Object.entries(acts)) addEventListener(type, act);
+    }
+    // how far it may still go, never under the menu and never off the screen
+    function room() {
       const r = paper.getBoundingClientRect();
-      dx += Math.max(0, 8 - r.left) - Math.max(0, r.right - innerWidth + 8);
-      dy += Math.max(0, 60 - r.top) - Math.max(0, r.bottom - innerHeight + 8);
-      put();
+      return {
+        x: [dx + EDGE - r.left, Math.max(dx + EDGE - r.left, dx + innerWidth - EDGE - r.right)],
+        y: [dy + MENU - r.top, Math.max(dy + MENU - r.top, dy + innerHeight - EDGE - r.bottom)],
+      };
     }
     paper.addEventListener('pointerdown', event => {
-      if (event.target.closest('textarea, button, a, .corner')) return;
-      const start = [dx, dy];
-      follow(event, (x, y) => {
-        [dx, dy] = [start[0] + x, start[1] + y];
+      const text = event.target.closest('textarea');
+      // words that are written can be selected, an empty letter is only paper
+      if (event.target.closest('button, a, .corner') || text?.value) return;
+      const start = [dx, dy],
+        free = room();
+      follow(event, 'carrying', (x, y) => {
+        dx = between(start[0] + x, ...free.x);
+        dy = between(start[1] + y, ...free.y);
         put();
-        keepInside();
       });
     });
 
-    function corner(text) {
-      const made = document.createElement('div');
-      made.className = 'corner';
-      made.setAttribute('aria-hidden', 'true');
-      made.onpointerdown = event => {
-        const box = paper.getBoundingClientRect(),
-          start = { width: box.width, height: text.offsetHeight, dx, dy },
-          most = { width: innerWidth - 8 - box.left, height: text.offsetHeight + innerHeight - 8 - box.bottom };
-        follow(event, (x, y) => {
-          const width = between(start.width + x, LEAST.width, most.width),
-            height = between(start.height + y, LEAST.height, most.height);
-          paper.style.width = width + 'px';
-          text.style.height = height + 'px';
-          // the sheet hangs from its middle, so half of the growth goes back
-          dx = start.dx + (width - start.width) / 2;
-          dy = start.dy + (height - start.height) / 2;
-          put();
-          redraw();
-        });
-      };
-      return made;
+    // toRight and toDown say which corner it is, 1 or -1
+    function grow(event, text, toRight, toDown) {
+      const box = paper.getBoundingClientRect(),
+        start = { width: box.width, height: text.offsetHeight, dx, dy },
+        sideways = toRight > 0 ? innerWidth - EDGE - box.left : box.right - EDGE,
+        upright = toDown > 0 ? innerHeight - EDGE - box.bottom : box.top - MENU,
+        most = { width: Math.min(WIDEST, sideways), height: start.height + Math.max(0, upright) };
+      event.preventDefault();
+      follow(event, 'growing', (x, y) => {
+        const width = between(start.width + x * toRight, LEAST.width, most.width),
+          height = between(start.height + y * toDown, LEAST.height, most.height);
+        paper.style.width = width + 'px';
+        text.style.height = height + 'px';
+        // the sheet hangs from its middle, so half of the growth goes back
+        dx = start.dx + ((width - start.width) / 2) * toRight;
+        dy = start.dy + ((height - start.height) / 2) * toDown;
+        put();
+        redraw();
+      });
+    }
+    function corners(text) {
+      return [
+        ['right low', 1, 1],
+        ['left low', -1, 1],
+        ['left high', -1, -1],
+      ].map(([name, toRight, toDown]) => {
+        const made = document.createElement('div');
+        made.className = `corner ${name}`;
+        made.setAttribute('aria-hidden', 'true');
+        made.onpointerdown = event => grow(event, text, toRight, toDown);
+        return made;
+      });
     }
     function reset() {
       dx = dy = 0;
       paper.style.width = '';
       put();
     }
-    addEventListener('resize', () => paper.hidden || keepInside());
-    return { corner, reset };
+    addEventListener('resize', () => {
+      if (paper.hidden) return;
+      const free = room();
+      dx = between(dx, ...free.x);
+      dy = between(dy, ...free.y);
+      put();
+    });
+    return { corners, reset };
   }
   return { create };
 })();

@@ -1,0 +1,38 @@
+{
+  "buildCommand": "node scripts/build.mjs",
+  "outputDirectory": "dist",
+  "framework": null,
+  "installCommand": "",
+  "redirects": [
+    {
+      "source": "/(app|blog|benchmark|gizlilik|kosullar|mockups).html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/((?!js/|img/|tr$|tr/|style\\.css|robots\\.txt|sitemap\\.xml).+)",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors https://noseydewdrop.com"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ],
+  "trailingSlash": true
+}

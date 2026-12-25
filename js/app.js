@@ -1,4 +1,4 @@
-// app.js, writing a letter and throwing it. Nothing is saved and nothing is sent.
+// app.js, writing a letter and giving it to the sea. Nothing is saved and nothing is sent.
 (() => {
   'use strict';
   const $ = (query, root = document) => root.querySelector(query);
@@ -6,7 +6,9 @@
     calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TROUBLE =
     /intihar|kendimi öldür|kendime zarar|yaşamak istemiyorum|ölmek istiyorum|canıma kıy|kill myself|suicide|hurt myself|want to die|don.t want to live/i;
-  let language = (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en';
+  // the turkish page is always turkish, the other one follows the browser
+  const turkish = [document.documentElement.lang, navigator.language].some(name => name?.startsWith('tr'));
+  let language = turkish ? 'tr' : 'en';
   let draft = '';
   const words = () => Words[language];
   const world = World.create({
@@ -77,20 +79,20 @@
       send.disabled = !draft.trim();
     };
     open(text, row(send));
-    paper.append(note.corner(text));
+    paper.append(...note.corners(text));
     text.focus({ preventScroll: true });
   }
-  // the sheet gets small and becomes a bottle in the hand, the visitor throws it
+  // the sheet gets small, becomes a bottle and falls into the sea
   const ROLL = 300;
   function putInBottle() {
     const box = paper.getBoundingClientRect();
-    document.body.classList.add('throwing');
+    document.body.classList.add('falling');
     paper.classList.add('rolling');
     setTimeout(
       () => {
         paper.classList.remove('rolling');
         close();
-        world.hold(box.x + box.width / 2, box.y + box.height / 2);
+        world.drop(box.x + box.width / 2, box.y + box.height / 2);
       },
       calm ? 0 : ROLL,
     );
@@ -99,7 +101,7 @@
     draft = '';
     note.reset();
     setTimeout(() => news(words().sent), 8000);
-    setTimeout(() => document.body.classList.remove('throwing'), 12000);
+    setTimeout(() => document.body.classList.remove('falling'), 12000);
   }
   // our own words may hold a link, never those of a visitor
   function line(text) {
@@ -134,13 +136,6 @@
   $('#write').onclick = write;
   addEventListener('keydown', event => {
     if (event.key === 'Escape' && !paper.hidden) close();
-    if (!world.inHand()) return;
-    if (event.key === 'Enter' || event.key === ' ') world.toss();
-    if (event.key === 'Escape') {
-      world.takeBack();
-      document.body.classList.remove('throwing');
-      write();
-    }
   });
 
   speak();

@@ -101,7 +101,7 @@ window.Life = (() => {
       s.ellipse(cx + 21, cy - 1, 6, 4.6, (x, y, nx, ny) =>
         (x + y * 2) % 5 === 0 ? '#3f7d68' : ny < -0.1 ? '#93c795' : '#6aa582',
       );
-      s.rect(cx + 23, cy - 3, 2, 2, '#14142c').row(cx + 24, cy + 1, 3, '#3f7d68');
+      s.rect(cx + 23, cy - 3, 2, 2, '#14142c').rect(cx + 24, cy + 1, 3, 1, '#3f7d68');
       s.ellipse(cx, cy + 4, 16, 5, () => '#e8d7a0');
       s.ellipse(cx, cy, 18, 10, (x, y, nx, ny) => {
         if (y > cy + 5) return null;
