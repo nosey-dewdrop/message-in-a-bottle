@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>message in a bottle</title>
+    <meta name="description" content="mektup yaz, denize at. anonim." />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="sea" aria-hidden="true"></canvas>
+
+    <header>
+      <p id="name">message in a bottle</p>
+      <button id="how" data-word="how">nasıl işliyor?</button>
+      <button id="language">english</button>
+    </header>
+    <main>
+      <h1 data-word="title">mektup yaz, denize at.</h1>
+      <p><span data-word="under">anonim. kimse okumaz.</span><br /><span id="count">şişeler: 23</span></p>
+      <button id="write" data-word="write">mektup yaz</button>
+    </main>
+
+    <section id="paper" role="dialog" aria-label="mektup" hidden></section>
+    <p id="news" role="status"></p>
+
+    <script src="js/pixel.js"></script>
+    <script src="js/count.js"></script>
+    <script src="js/words.js"></script>
+    <script src="js/hours.js"></script>
+    <script src="js/sea.js"></script>
+    <script src="js/bottle.js"></script>
+    <script src="js/life.js"></script>
+    <script src="js/paper.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

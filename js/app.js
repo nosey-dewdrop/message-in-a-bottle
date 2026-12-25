@@ -1,0 +1,126 @@
+// app.js, writing a letter and throwing it. Nothing is saved and nothing is sent.
+(() => {
+  'use strict';
+  const $ = (query, root = document) => root.querySelector(query);
+  const paper = $('#paper'),
+    calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TROUBLE =
+    /intihar|kendimi öldür|kendime zarar|yaşamak istemiyorum|ölmek istiyorum|canıma kıy|kill myself|suicide|hurt myself|want to die|don.t want to live/i;
+  let language = (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en';
+  let draft = '';
+  const words = () => Words[language];
+  const world = World.create({ canvas: $('#sea'), calm, onAway: () => paper.hidden || close() });
+
+  // ---------------------------------------------------------------- one sheet of paper
+  const element = (tag, text, name) => {
+    const made = document.createElement(tag);
+    if (text) made.textContent = text;
+    if (name) made.className = name;
+    return made;
+  };
+  const button = (text, name, act) => {
+    const made = element('button', text, name);
+    made.onclick = act;
+    return made;
+  };
+  const row = (...buttons) => {
+    const made = element('div', '', 'do');
+    made.append(...buttons);
+    return made;
+  };
+  const sheet = element('canvas');
+  sheet.setAttribute('aria-hidden', 'true');
+  const drawSheet = () =>
+    paper.hidden || Paper.draw(sheet, paper.offsetWidth, paper.offsetHeight, !!$('textarea', paper));
+  addEventListener('resize', drawSheet);
+  function open(...content) {
+    const inside = element('div'),
+      shut = button('', 'close', close);
+    shut.setAttribute('aria-label', words().close);
+    inside.append(...content);
+    paper.replaceChildren(sheet, inside, shut);
+    paper.hidden = false;
+    document.body.classList.add('reading');
+    drawSheet();
+  }
+  function close() {
+    paper.hidden = true;
+    document.body.classList.remove('reading');
+  }
+  let newsTimer;
+  function news(text) {
+    const box = $('#news');
+    box.textContent = text;
+    box.classList.add('on');
+    clearTimeout(newsTimer);
+    newsTimer = setTimeout(() => box.classList.remove('on'), 3400);
+  }
+
+  // ---------------------------------------------------------------- writing
+  function write() {
+    const text = element('textarea'),
+      send = button(words().send, 'main', () => (TROUBLE.test(draft) ? help() : throwIt()));
+    text.maxLength = 4000;
+    text.placeholder = words().placeholder;
+    text.setAttribute('aria-label', words().sheet);
+    text.value = draft;
+    send.disabled = !draft.trim();
+    text.oninput = () => {
+      draft = text.value;
+      send.disabled = !draft.trim();
+    };
+    open(text, row(send));
+    text.focus({ preventScroll: true });
+  }
+  // the sheet gets small and falls to the place where its bottle comes up
+  const ROLL = 420;
+  function rollUp() {
+    if (calm) return close();
+    paper.classList.add('rolling');
+    setTimeout(() => {
+      paper.classList.remove('rolling');
+      close();
+    }, ROLL);
+  }
+  function throwIt() {
+    draft = '';
+    rollUp();
+    // the sentence stays away while the letter goes down
+    document.body.classList.add('throwing');
+    setTimeout(world.throwLetter, calm ? 0 : ROLL);
+    setTimeout(() => news(words().sent), 9000);
+    setTimeout(() => document.body.classList.remove('throwing'), 13000);
+  }
+  function help() {
+    const lines = words().help.map(text => {
+      const line = element('p');
+      line.innerHTML = text; // our own words, never those of a visitor
+      return line;
+    });
+    const back = button(words().back, 'main', write),
+      anyway = button(words().anyway, 'plain', throwIt);
+    open(element('h2', words().helpTitle), ...lines, row(back, anyway));
+  }
+  function how() {
+    const lines = words().rules.map(text => element('p', text));
+    open(element('h2', words().how), ...lines);
+  }
+
+  // ---------------------------------------------------------------- two languages
+  function speak() {
+    document.documentElement.lang = language;
+    for (const place of document.querySelectorAll('[data-word]')) place.textContent = words()[place.dataset.word];
+    $('#count').textContent = `${words().bottles}: ${Count.bottles}`;
+    $('#language').textContent = language === 'tr' ? 'english' : 'türkçe';
+  }
+  $('#language').onclick = () => {
+    if (!paper.hidden) close();
+    language = language === 'tr' ? 'en' : 'tr';
+    speak();
+  };
+  $('#how').onclick = how;
+  $('#write').onclick = write;
+  addEventListener('keydown', event => event.key === 'Escape' && !paper.hidden && close());
+
+  speak();
+})();
