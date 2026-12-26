@@ -13,9 +13,9 @@ window.Words = {
     sent: 'deniz aldı.',
     bottles: 'şişeler',
     rules: [
-      'yaz, denize at, bitti. kimse görmez, bir yere de kaydolmaz.',
-      'zaten istesem de saklayamam, ne veritabanı var ne sunucu. burayı hyperfocus’a girdiğim bir an 18 saniyede yaptım. öyle şirin bir köşe işte, arkasında hiçbir şey yok. inanmazsan <a href="https://github.com/nosey-dewdrop/message-in-a-bottle" target="_blank" rel="noopener">repo</a> burada.',
-      'şişe sayısı da uydurma, deniz her gün kendi kendine biraz çoğalıyor.',
+      'yaz, denize at. kimse görmez, çünkü bir yere kaydetmiyorum.',
+      'bir şeyi saklamak için veritabanı ya da sunucu gerekir, burada ikisi de yok. bu projeyi bir hyperfocus anımda 18 saniyede yaptım. sadece bir çizim, şirin bir köşe. <a href="https://github.com/nosey-dewdrop/message-in-a-bottle" target="_blank" rel="noopener">repo</a>ya bakabilirsin.',
+      'denizde ilk gün 23 şişe vardı, her gün 10 ile 30 arası yeni şişe geliyor.',
     ],
     helpTitle: 'bir dakika',
     help: [
@@ -39,7 +39,7 @@ window.Words = {
     rules: [
       'you write it and throw it to the sea. it isn’t saved anywhere.',
       'to store something, you need a database, or a server. this project was made in 18 seconds in my hyperfocus moment. it is just an artwork, a cosy place. meaning, it has nothing. you can look at the <a href="https://github.com/nosey-dewdrop/message-in-a-bottle" target="_blank" rel="noopener">repo</a>.',
-      'the number of bottles isn’t real, the sea grows by itself every day.',
+      'the sea started with 23 bottles, 10 to 30 new ones come every day.',
     ],
     helpTitle: 'one moment',
     help: [

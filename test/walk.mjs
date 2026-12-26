@@ -98,7 +98,7 @@ try {
     deviceScaleFactor: 1,
     mobile: phone,
   });
-  // the walk starts in turkish on every computer
+  // a turkish browser, the page must still open in english
   await send('Page.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', {
     source: `Object.defineProperty(navigator, 'language', { get: () => 'tr-TR' })`,
@@ -106,6 +106,7 @@ try {
   await send('Page.navigate', { url: new URL('../index.html', import.meta.url).href });
   await wait(2200);
   await shot('1-sea');
+  if ((await ev('document.documentElement.lang')) !== 'en') fail('the page does not open in english');
   // a pinch of food sinks and the fish eat it before it would vanish by itself
   await feed([w * 0.5, h * 0.78]);
   if (!(await ev('Food.count()'))) fail('a touch gives no food');
@@ -173,8 +174,9 @@ try {
   await wait(300);
   if (await ev(`document.querySelector('#language').getBoundingClientRect().right > innerWidth - 8`))
     fail('the menu runs out of the screen');
-  if (!(await ev(`/bottles: \\d+/.test(document.querySelector('#count').textContent)`))) fail('no number of bottles');
-  await shot('8-english');
+  if (!(await ev(`/şişeler: \\d+/.test(document.querySelector('#count').textContent)`))) fail('no number of bottles');
+  await press('#how');
+  await shot('8-turkish');
   console.log(kind, faults ? faults + ' faults' : 'all good', out);
 } finally {
   c.kill();

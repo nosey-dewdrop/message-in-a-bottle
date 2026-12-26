@@ -6,9 +6,8 @@
     calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TROUBLE =
     /intihar|kendimi öldür|kendime zarar|yaşamak istemiyorum|ölmek istiyorum|canıma kıy|kill myself|suicide|hurt myself|want to die|don.t want to live/i;
-  // the turkish page is always turkish, the other one follows the browser
-  const turkish = [document.documentElement.lang, navigator.language].some(name => name?.startsWith('tr'));
-  let language = turkish ? 'tr' : 'en';
+  // the page opens in english, only /tr/ opens in turkish
+  let language = document.documentElement.lang;
   let draft = '';
   const words = () => Words[language];
   const world = World.create({
